@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:background="@drawable/bg_pdf_file_row"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="10dp">
+
+    <TextView
+        android:id="@+id/tvPosition"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="@drawable/bg_pdf_badge"
+        android:gravity="center"
+        android:textColor="@color/accent_pdf"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="middle"
+            android:maxLines="1"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.App.Pdf.Caption" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/btnUp"
+        style="@style/Widget.App.Pdf.IconButton"
+        android:contentDescription="@string/pdf_move_up"
+        android:src="@drawable/ic_arrow_up" />
+
+    <ImageButton
+        android:id="@+id/btnDown"
+        style="@style/Widget.App.Pdf.IconButton"
+        android:contentDescription="@string/pdf_move_down"
+        android:src="@drawable/ic_arrow_down" />
+
+    <ImageButton
+        android:id="@+id/btnRemove"
+        style="@style/Widget.App.Pdf.IconButton"
+        android:contentDescription="@string/pdf_remove_file"
+        android:src="@drawable/ic_close" />
+</LinearLayout>

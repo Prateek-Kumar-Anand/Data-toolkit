@@ -65,4 +65,8 @@
     <color name="accent_conversion_bg">#F1E1FA</color>
 
     <color name="badge_locked">#C9D0E0</color>
+
+    <color name="pdf_tool_selected">#FFF5F5</color>
+    <color name="pdf_button_pressed">#C9373C</color>
+    <color name="pdf_button_disabled">#E9B7B9</color>
 </resources>

@@ -4,11 +4,14 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
     <!-- Only needed on API 24-28: pre-scoped-storage devices must write to the public
          Downloads directory directly (see OutputStorage). API 29+ saves through
          MediaStore.Downloads instead, which needs no storage permission at all. -->
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
     <queries>
@@ -37,18 +40,51 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".ui.DashboardActivity" android:exported="false" android:label="Analytics Dashboard" />
-        <activity android:name=".features.workflow.WorkflowActivity" android:exported="false" android:label="Workflow Builder" />
-        <activity android:name=".features.datacleaning.DataCleaningActivity" android:exported="false" android:label="Data Cleaning" />
-        <activity android:name=".features.ocr.OcrActivity" android:exported="false" android:label="OCR" />
-        <activity android:name=".features.pdf.PdfActivity" android:exported="false" android:label="PDF Tools" />
-        <activity android:name=".features.excel.ExcelCsvActivity" android:exported="false" android:label="Excel / CSV" />
-        <activity android:name=".features.conversion.FileConversionActivity" android:exported="false" android:label="File Conversion"
+        <activity
+            android:name=".features.dashboard.ui.DashboardActivity"
+            android:exported="false"
+            android:label="Analytics Dashboard" />
+        <activity
+            android:name=".features.workflow.ui.WorkflowActivity"
+            android:exported="false"
+            android:label="Workflow Builder" />
+        <activity
+            android:name=".features.datacleaning.ui.DataCleaningActivity"
+            android:exported="false"
+            android:label="Data Cleaning" />
+        <activity
+            android:name=".features.ocr.ui.OcrActivity"
+            android:exported="false"
+            android:label="OCR" />
+        <activity
+            android:name=".features.pdf.ui.PdfActivity"
+            android:exported="false"
+            android:label="PDF Tools" />
+        <activity
+            android:name=".features.excel.ui.ExcelCsvActivity"
+            android:exported="false"
+            android:label="Excel / CSV" />
+        <activity
+            android:name=".features.conversion.ui.FileConversionActivity"
+            android:exported="false"
+            android:label="File Conversion"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize" />
-        <activity android:name=".features.scraping.WebScrapingActivity" android:exported="false" android:label="Web Scraping" />
-        <activity android:name=".features.email.EmailExtractionActivity" android:exported="false" android:label="Email Extraction" />
-        <activity android:name=".features.batch.BatchProcessingActivity" android:exported="false" android:label="Batch Processing" />
-        <activity android:name=".features.invoice.InvoiceOcrActivity" android:exported="false" android:label="Invoice &amp; Receipt OCR" />
+        <activity
+            android:name=".features.scraping.ui.WebScrapingActivity"
+            android:exported="false"
+            android:label="Web Scraping" />
+        <activity
+            android:name=".features.email.ui.EmailExtractionActivity"
+            android:exported="false"
+            android:label="Email Extraction" />
+        <activity
+            android:name=".features.batch.ui.BatchProcessingActivity"
+            android:exported="false"
+            android:label="Batch Processing" />
+        <activity
+            android:name=".features.invoice.ui.InvoiceOcrActivity"
+            android:exported="false"
+            android:label="Invoice &amp; Receipt OCR" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -59,6 +95,5 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
-
     </application>
 </manifest>

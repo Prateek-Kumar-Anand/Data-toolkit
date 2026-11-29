@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -13,18 +14,22 @@
         android:orientation="vertical">
 
         <!-- Hero header - a distinct fuchsia-to-violet gradient marks this as the newest tool. -->
-        <LinearLayout android:orientation="vertical"
+        <LinearLayout
+            android:orientation="vertical"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_header_workflow"
-            android:paddingStart="20dp" android:paddingEnd="20dp"
-            android:paddingTop="26dp" android:paddingBottom="22dp">
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="26dp"
+            android:paddingBottom="22dp">
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/workflow_workflow_builder"
                 android:textColor="@color/text_primary"
                 android:textAppearance="@style/TextAppearance.App.HeroTitle" />
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -125,13 +130,18 @@
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnResetWorkflow"
                             style="@style/Widget.App.Button.Compact.Outlined"
-                            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
                             android:layout_marginEnd="6dp"
                             android:text="@string/workflow_start_over" />
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnRunWorkflow"
                             style="@style/Widget.App.Button.Workflow"
-                            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
                             android:layout_marginStart="6dp"
                             android:text="@string/workflow_run_workflow" />
                     </LinearLayout>

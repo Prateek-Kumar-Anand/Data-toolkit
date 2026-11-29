@@ -9,11 +9,18 @@ import android.widget.TextView
 @SuppressLint("ClickableViewAccessibility")
 fun TextView.enableInnerScroll() {
     isVerticalScrollBarEnabled = true
-    if (this !is android.widget.EditText && movementMethod == null) movementMethod = ScrollingMovementMethod()
+
+    if (this !is android.widget.EditText && movementMethod == null) {
+        movementMethod = ScrollingMovementMethod()
+    }
+
     setOnTouchListener { v, ev ->
         if (v.canScrollVertically(-1) || v.canScrollVertically(1)) {
-            v.parent.requestDisallowInterceptTouchEvent(ev.action != MotionEvent.ACTION_UP && ev.action != MotionEvent.ACTION_CANCEL)
+            v.parent.requestDisallowInterceptTouchEvent(
+                ev.action != MotionEvent.ACTION_UP && ev.action != MotionEvent.ACTION_CANCEL
+            )
         }
+
         false
     }
 }

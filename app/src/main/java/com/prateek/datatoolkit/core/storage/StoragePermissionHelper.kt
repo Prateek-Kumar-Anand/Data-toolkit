@@ -18,7 +18,6 @@ import androidx.core.content.ContextCompat
  * every other ActivityResultLauncher already used throughout this app.
  */
 class StoragePermissionHelper(private val activity: ComponentActivity) {
-
     private var pendingAction: (() -> Unit)? = null
 
     private val requestPermission = activity.registerForActivityResult(
@@ -37,7 +36,10 @@ class StoragePermissionHelper(private val activity: ComponentActivity) {
      *  already granted it; otherwise asks first and runs [action] once the user answers. */
     fun runWithPermission(action: () -> Unit) {
         val needsPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
-            ContextCompat.checkSelfPermission(activity, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(
+                activity,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            ) != PackageManager.PERMISSION_GRANTED
         if (needsPermission) {
             pendingAction = action
             requestPermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)

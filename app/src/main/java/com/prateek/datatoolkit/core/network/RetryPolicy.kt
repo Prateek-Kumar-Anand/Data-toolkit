@@ -1,9 +1,9 @@
 package com.prateek.datatoolkit.core.network
 
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import kotlin.math.min
 import kotlin.math.pow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 
 /**
  * Auto-Retry Logic: wraps any suspend operation (a web request, a file read
@@ -13,7 +13,6 @@ import kotlin.math.pow
  * BatchWorker so a single flaky network call doesn't fail a whole batch.
  */
 object RetryPolicy {
-
     data class Result<T>(val value: T?, val attempts: Int, val lastError: Throwable?)
 
     suspend fun <T> withRetry(
@@ -30,6 +29,7 @@ object RetryPolicy {
 
         while (attempt < maxAttempts) {
             attempt++
+
             try {
                 val value = block(attempt)
                 return Result(value, attempt, null)
@@ -40,19 +40,26 @@ object RetryPolicy {
                 // (and delay()) after the caller has already stopped caring, and would surface
                 // as a plain failed Result instead of the cancellation the caller's own
                 // lifecycleScope is expecting to see.
-                if (t is CancellationException) throw t
+                if (t is CancellationException) {
+                    throw t
+                }
+
                 lastError = t
+
                 if (attempt >= maxAttempts || !shouldRetry(t)) {
                     return Result(null, attempt, t)
                 }
+
                 delay(delayMs)
                 delayMs = min((delayMs * factor).toLong(), maxDelayMs)
             }
         }
+
         return Result(null, attempt, lastError)
     }
 
     /** Simple exponential backoff calculation, exposed for WorkManager's setBackoffCriteria. */
-    fun backoffDelayMs(attempt: Int, baseMs: Long = 1000, capMs: Long = 30000): Long =
-        min(capMs, (baseMs * 2.0.pow(attempt.toDouble())).toLong())
+    fun backoffDelayMs(attempt: Int, baseMs: Long = 1000, capMs: Long = 30000): Long {
+        return min(capMs, (baseMs * 2.0.pow(attempt.toDouble())).toLong())
+    }
 }

@@ -26,19 +26,34 @@ class CameraCapture(
 ) {
     private var pendingUri: Uri? = null
 
-    private val takePicture = activity.registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+    private val takePicture = activity.registerForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { success ->
         val uri = pendingUri
         pendingUri = null
-        if (success && uri != null) onPhoto(uri)
+
+        if (success && uri != null) {
+            onPhoto(uri)
+        }
     }
 
-    private val permission = activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) start()
-        else Toast.makeText(activity, "Camera permission is required to take a photo", Toast.LENGTH_LONG).show()
+    private val permission = activity.registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            start()
+        } else {
+            Toast
+                .makeText(activity, "Camera permission is required to take a photo", Toast.LENGTH_LONG)
+                .show()
+        }
     }
 
     fun launch() {
-        if (ContextCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+        if (ContextCompat.checkSelfPermission(
+            activity,
+            Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED) {
             start()
         } else {
             permission.launch(Manifest.permission.CAMERA)

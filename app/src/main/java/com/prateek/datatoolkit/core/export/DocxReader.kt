@@ -2,11 +2,11 @@ package com.prateek.datatoolkit.core.export
 
 import android.util.Xml
 import com.prateek.datatoolkit.core.xml.XmlSafety
-import org.xmlpull.v1.XmlPullParser
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.InputStream
 import java.util.zip.ZipFile
+import org.xmlpull.v1.XmlPullParser
 
 /**
  * Minimal, dependency-free .docx text reader - the counterpart to [DocxWriter].
@@ -20,7 +20,6 @@ import java.util.zip.ZipFile
  * tables, headers/footers, or embedded objects.
  */
 object DocxReader {
-
     fun extractText(file: File): String {
         val zip = try {
             ZipFile(file)
@@ -43,14 +42,17 @@ object DocxReader {
         parser.setInput(ByteArrayInputStream(bytes), "UTF-8")
 
         val sb = StringBuilder()
-        var inText = false      // only <w:t> content is document text - not field codes or whitespace between tags
+        // only <w:t> content is document text - not field codes or whitespace between tags
+        var inText = false
         var inTabStops = false  // <w:tabs><w:tab/> declares tab stops; it isn't a tab character
         var fallbackDepth = 0   // mc:Fallback duplicates the text of mc:Choice (text boxes) - skip it
         var event = parser.eventType
+
         while (event != XmlPullParser.END_DOCUMENT) {
             when (event) {
                 XmlPullParser.START_TAG -> {
                     val name = localName(parser.name)
+
                     when {
                         name == "Fallback" -> fallbackDepth++
                         fallbackDepth > 0 -> {}
@@ -60,22 +62,31 @@ object DocxReader {
                         name == "br" || name == "cr" -> sb.append('\n')
                     }
                 }
-                XmlPullParser.TEXT -> if (inText && fallbackDepth == 0) sb.append(parser.text)
+                XmlPullParser.TEXT -> if (inText && fallbackDepth == 0) {
+                    sb.append(parser.text)
+                }
                 XmlPullParser.END_TAG -> {
                     val name = localName(parser.name)
+
                     when {
-                        name == "Fallback" -> if (fallbackDepth > 0) fallbackDepth--
+                        name == "Fallback" -> if (fallbackDepth > 0) {
+                            fallbackDepth--
+                        }
                         name == "t" -> inText = false
                         name == "tabs" -> inTabStops = false
                         name == "p" && fallbackDepth == 0 -> sb.append('\n')
                     }
                 }
             }
+
             event = parser.next()
         }
+
         return sb.toString()
     }
 
     /** Strips a namespace prefix (e.g. "w:t" -> "t") since we parse without namespace processing. */
-    private fun localName(qualifiedName: String): String = qualifiedName.substringAfter(':')
+    private fun localName(qualifiedName: String): String {
+        return qualifiedName.substringAfter(':')
+    }
 }

@@ -16,8 +16,12 @@ import kotlin.math.max
  * of a coerced/mangled result.
  */
 object MathEngine {
-
-    enum class Operator(val symbol: String) { ADD("+"), SUBTRACT("\u2212"), MULTIPLY("\u00d7"), DIVIDE("\u00f7") }
+    enum class Operator(val symbol: String) {
+        ADD("+"),
+        SUBTRACT("\u2212"),
+        MULTIPLY("\u00d7"),
+        DIVIDE("\u00f7")
+    }
 
     private val CURRENCY_CODE = Regex("(?i)\\b(INR|USD|EUR|GBP|Rs\\.?)\\s*")
     private val CURRENCY_SYMBOLS_AND_SPACE = Regex("[\u20b9$\u20ac\u00a3,\\s]")
@@ -34,25 +38,43 @@ object MathEngine {
      */
     fun parseNumber(raw: String): Double? {
         val trimmed = raw.trim()
-        if (trimmed.isEmpty()) return null
+        if (trimmed.isEmpty()) {
+            return null
+        }
 
         val negative = trimmed.length > 1 && trimmed.startsWith("(") && trimmed.endsWith(")")
-        val unwrapped = if (negative) trimmed.substring(1, trimmed.length - 1) else trimmed
+        val unwrapped = if (negative) {
+            trimmed.substring(1, trimmed.length - 1)
+        } else {
+            trimmed
+        }
 
         val stripped = CURRENCY_SYMBOLS_AND_SPACE.replace(CURRENCY_CODE.replace(unwrapped, ""), "")
-        if (stripped.isEmpty()) return null
+        if (stripped.isEmpty()) {
+            return null
+        }
 
         val value = stripped.toDoubleOrNull() ?: return null
-        return if (negative) -abs(value) else value
+        return if (negative) {
+            -abs(value)
+        } else {
+            value
+        }
     }
 
     /** Applies [op] to (a, b). Null on divide-by-zero, rather than the Infinity/NaN that would
      *  otherwise silently poison anything computed from the result. */
-    fun apply(a: Double, op: Operator, b: Double): Double? = when (op) {
-        Operator.ADD -> a + b
-        Operator.SUBTRACT -> a - b
-        Operator.MULTIPLY -> a * b
-        Operator.DIVIDE -> if (b == 0.0) null else a / b
+    fun apply(a: Double, op: Operator, b: Double): Double? {
+        return when (op) {
+            Operator.ADD -> a + b
+            Operator.SUBTRACT -> a - b
+            Operator.MULTIPLY -> a * b
+            Operator.DIVIDE -> if (b == 0.0) {
+                null
+            } else {
+                a / b
+            }
+        }
     }
 
     /** Formats a computed value for display/export: rounded to [decimals] places as plain
@@ -60,7 +82,10 @@ object MathEngine {
      *  like "12.000000000002". Returns "" for a NaN/Infinite result (e.g. a divide-by-zero
      *  that slipped through some other way) rather than printing a nonsense value. */
     fun formatNumber(value: Double, decimals: Int = 2): String {
-        if (value.isNaN() || value.isInfinite()) return ""
+        if (value.isNaN() || value.isInfinite()) {
+            return ""
+        }
+
         val factor = Math.pow(10.0, decimals.toDouble())
         val rounded = Math.round(value * factor) / factor
         return "%.${decimals}f".format(rounded)
@@ -74,22 +99,33 @@ object MathEngine {
 
     /** Solves `knownFactor × missingFactor = product` for the missing factor - e.g. Unit Price
      *  from a known Quantity and Amount. Null (never a guess) if [knownFactor] is zero. */
-    fun solveFactor(knownFactor: Double, product: Double): Double? =
-        if (knownFactor == 0.0) null else product / knownFactor
+    fun solveFactor(knownFactor: Double, product: Double): Double? {
+        return if (knownFactor == 0.0) {
+            null
+        } else {
+            product / knownFactor
+        }
+    }
 
     /** `factor1 × factor2` - e.g. an item's Amount from its Quantity and Unit Price. */
-    fun solveProduct(factor1: Double, factor2: Double): Double = factor1 * factor2
+    fun solveProduct(factor1: Double, factor2: Double): Double {
+        return factor1 * factor2
+    }
 
     /** Solves `knownAddend + missingAddend = sum` for the missing addend - e.g. Tax from a
      *  known Subtotal and Total. */
-    fun solveAddend(knownAddend: Double, sum: Double): Double = sum - knownAddend
+    fun solveAddend(knownAddend: Double, sum: Double): Double {
+        return sum - knownAddend
+    }
 
     /** `addend1 + addend2` - e.g. Total from a known Subtotal and Tax. */
-    fun solveSum(addend1: Double, addend2: Double): Double = addend1 + addend2
+    fun solveSum(addend1: Double, addend2: Double): Double {
+        return addend1 + addend2
+    }
 
     /**
      * True if [a] and [b] agree within a tolerance appropriate for money: whichever is bigger,
-     * 1% of it or 0.02 - the same rule of thumb [com.prateek.datatoolkit.features.invoice.InvoiceParser]
+     * 1% of it or 0.02 - the same rule of thumb [com.prateek.datatoolkit.features.invoice.domain.InvoiceParser]
      * already used for its item-sum-vs-subtotal check, now shared so every totals check in the
      * app agrees on what counts as "close enough to be rounding" versus a genuine mismatch.
      */

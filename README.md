@@ -1,60 +1,85 @@
 # Data Toolkit — Android
 
-A native Android app (Kotlin) covering: Data Cleaning, OCR, PDF Operations,
-Excel/CSV, Web Scraping, Email Extraction, Batch Processing, Smart Caching,
-Auto-Retry Logic, Quality Scoring, and an Analytics Dashboard.
+A native Android app (Kotlin) for working with data on the phone: data cleaning, OCR, invoices,
+PDF tools, Excel/CSV, file conversion, web scraping, email extraction, batch processing,
+workflows and an analytics dashboard.
 
-## How to build the actual APK
+## Build the APK
 
-This is Kotlin source + Gradle config, not a compiled binary — you build the
-`.apk` yourself:
+### With GitHub Actions
 
-1. Install **Android Studio** (free): https://developer.android.com/studio
-2. Open Android Studio → **Open** → select the `DataToolkit` folder (the one
-   containing this README and `settings.gradle`).
-3. Let it **Sync** (bottom-right progress bar). First sync downloads Gradle
-   itself plus all libraries (ML Kit, PdfBox-Android, jsoup, fastexcel,
-   MPAndroidChart, Room, WorkManager) — needs internet, takes a few minutes.
-4. Plug in your phone (with USB debugging on) or start an emulator, then
-   press the green ▶ **Run** button — this installs a debug build directly.
-5. For a shareable `.apk` file: **Build → Build Bundle(s) / APK(s) → Build
-   APK(s)**. Studio will show a notification with a "locate" link to the
-   file, normally under `app/build/outputs/apk/debug/app-debug.apk`.
+Push the project to GitHub, open **Actions → Build APK → Run workflow**, then download the APK
+from the finished run. If the build fails, the `build-log-and-errors` download lists the errors.
 
-If Gradle Sync complains about a missing `gradlew` wrapper, click the "Try
-Again" / "Setup Gradle wrapper" prompt Studio shows — this is normal since
-the wrapper jar itself isn't included in this source drop, only its version
-config (`gradle/wrapper/gradle-wrapper.properties`).
+Unit tests and lint also run there. A failure in either does not stop the APK build, so check
+their logs too.
 
-## Minimum requirements
-- Android Studio Koala (2024.1) or newer
-- JDK 17 (bundled with recent Android Studio)
-- A device/emulator running Android 7.0 (API 24) or newer
+### With Android Studio
 
-## Feature → implementation map
+1. Open the folder that contains `settings.gradle`.
+2. Wait for Gradle Sync. The first sync needs internet.
+3. Press **Run**, or choose **Build → Build APK(s)**.
 
-| Feature | How it's built |
-|---|---|
-| Data Cleaning & Processing | `features/datacleaning/DataCleaner.kt` — trim, collapse whitespace, case normalize, de-dupe rows, drop empty rows, fill missing values. Works on pasted CSV text or rows loaded from Excel. |
-| OCR | `features/ocr/OcrHelper.kt` — on-device Google ML Kit text recognition (no API key, no network needed). Camera or gallery input. |
-| PDF Operations | `features/pdf/PdfHelper.kt` — PdfBox-Android: merge, split by page range, extract text (whole doc or per page), rotate, build a PDF from a set of images. |
-| Excel/CSV | `features/excel/ExcelCsvHelper.kt` — fastexcel/fastexcel-reader (pure Java, Android-friendly) for `.xlsx`; built-in CSV parser/writer. Convert either direction. |
-| Web Scraping | `features/scraping/Scraper.kt` — jsoup fetch + parse (text, links, HTML tables), wrapped in `RetryPolicy`. |
-| Email Extraction | `features/email/EmailExtractor.kt` — regex extraction + validation + de-dupe, from pasted text or a scraped URL. |
-| Batch Processing | `features/batch/BatchWorker.kt` — a `CoroutineWorker` (WorkManager) that runs a queued set of images (OCR) or PDFs (text extraction) in the background, with progress reporting. |
-| Smart Caching | `core/cache/CacheManager.kt` — every feature hashes its input (SHA-256) and checks the Room-backed cache before redoing work. |
-| Auto-Retry Logic | `core/network/RetryPolicy.kt` — generic exponential-backoff retry wrapper, used by scraping and the batch worker; WorkManager's own `BackoffCriteria` retries a whole batch run if too many items fail. |
-| Quality Scoring | `core/quality/QualityScorer.kt` — a 0-100 rubric for text, tables, and email lists, shown after every operation. |
-| Analytics Dashboard | `ui/DashboardActivity.kt` — reads the shared `ProcessedItem` history table and renders totals, success rate, average quality, and a per-feature bar chart (MPAndroidChart). |
+### From a terminal
 
-## Notes / things worth knowing before you ship this
-- **Web Scraping** only reads publicly accessible pages the same way a
-  browser would (via jsoup) — it respects nothing beyond what's already
-  public in the HTML; it won't get past logins or JS-rendered content.
-- **Storage**: saved files go to the app's external files dir
-  (`Android/data/com.prateek.datatoolkit/files/Documents`) so no extra
-  storage permission dance is needed on modern Android versions.
-- **Icons** are placeholder "DT" monograms generated for this drop — swap
-  `res/mipmap-*/ic_launcher*.png` for your own branding whenever you like.
-- Nothing here calls any paid API — OCR, PDF, Excel, and scraping are all
-  on-device/local, so there are no per-request costs.
+With the Android SDK installed:
+
+```sh
+sh gradlew assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
+sh gradlew testDebugUnitTest   # unit tests
+```
+
+## Requirements
+
+- Android Studio Koala (2024.1) or newer, if you use it
+- JDK 17
+- Android 7.0 (API 24) or newer on the device
+
+## Project structure
+
+```
+app/src/main/java/com/prateek/datatoolkit/
+    core/                  shared code
+    features/<name>/       one folder per feature: ui, domain, data
+    navigation/            bottom tab bar
+app/src/test/java/         unit tests
+docs/ARCHITECTURE.md       layers, dependency rules, limits
+```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before adding or moving code.
+
+## Features
+
+Paths are relative to `app/src/main/java/com/prateek/datatoolkit/`.
+
+| Feature | Main code | What it does |
+|---|---|---|
+| Data Cleaning | `features/datacleaning/` | Trim, normalise, de-duplicate, fill missing values and replace text. Streams large files. |
+| OCR | `features/ocr/` | On-device text recognition with Google ML Kit, from camera or gallery. |
+| Invoices | `features/invoice/` | Reads invoices and receipts from OCR results. |
+| PDF | `features/pdf/` | Merge, split by page range, extract text, turn images into a PDF. |
+| Excel / CSV | `features/excel/` | View, edit and convert spreadsheets, with formulas. |
+| File conversion | `features/conversion/` | Converts documents, images and audio. |
+| Web scraping | `features/scraping/` | Fetches public pages with jsoup and extracts text, links, tables and items. |
+| Email extraction | `features/email/` | Finds, validates and de-duplicates email addresses. |
+| Batch processing | `features/batch/` | Runs OCR or PDF text extraction on many files in the background (WorkManager). |
+| Workflows | `features/workflow/` | Chains steps from other features and saves them. |
+| Dashboard | `features/dashboard/` | Totals, success rate, quality and a chart per feature. |
+
+## Where files are saved
+
+Exports go to the phone's public downloads folder, in `Downloads/Output/<Module>/` (for example
+`Downloads/Output/PDF/`). Existing files are never overwritten. Android 9 and older ask for the
+storage permission first.
+
+## Notes
+
+- Web scraping only reads public pages. It cannot get past logins or run page JavaScript.
+- OCR, PDF and spreadsheet processing happen on the device.
+- The app keeps a local history of operations for the dashboard. `CacheManager` can also look up
+  an earlier result for the same input, but no screen uses that lookup yet.
+- The signing key in `app/keystore/` and its default password are in the repository, so anyone
+  with the code can sign an update. For a published app, use your own key through the workflow
+  secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD` and `KEY_PASSWORD`. Changing the key means the
+  installed app has to be removed once before the new one can be installed.
+- Launcher icons are placeholders. Replace `app/src/main/res/mipmap-*/ic_launcher*.png`.

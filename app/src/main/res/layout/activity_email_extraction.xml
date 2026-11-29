@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clipToPadding="false">
@@ -9,16 +10,30 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <LinearLayout android:orientation="vertical"
+        <LinearLayout
+            android:orientation="vertical"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_header_flat"
-            android:paddingStart="20dp" android:paddingEnd="20dp"
-            android:paddingTop="26dp" android:paddingBottom="22dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/email_extraction_email_extraction" android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
-                android:text="@string/email_extraction_pull_validate_and_de" android:textColor="@color/text_secondary" android:textSize="13sp" />
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="26dp"
+            android:paddingBottom="22dp">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/email_extraction_email_extraction"
+                android:textColor="@color/text_primary"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/email_extraction_pull_validate_and_de"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -27,12 +42,23 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <com.google.android.material.card.MaterialCardView style="@style/Widget.App.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="14dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="@string/email_extraction_paste_text_or_a" android:textAppearance="@style/TextAppearance.App.SectionTitle" />
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.App.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/email_extraction_paste_text_or_a"
+                        android:textAppearance="@style/TextAppearance.App.SectionTitle" />
 
-                    <EditText android:importantForAutofill="no"
+                    <EditText
+                        android:importantForAutofill="no"
                         android:id="@+id/etInput"
                         android:layout_width="match_parent"
                         android:layout_height="150dp"
@@ -44,38 +70,66 @@
                         android:textSize="13.5sp"
                         android:inputType="textMultiLine" />
 
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginTop="12dp">
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnExtractFromText"
                             style="@style/Widget.App.Button.Compact"
-                            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                            android:layout_marginEnd="6dp" android:text="@string/email_extraction_extract_from_text" />
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="6dp"
+                            android:text="@string/email_extraction_extract_from_text" />
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnExtractFromUrl"
                             style="@style/Widget.App.Button.Compact.Outlined"
-                            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                            android:layout_marginStart="6dp" android:text="@string/email_extraction_scrape_url_first" />
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="6dp"
+                            android:text="@string/email_extraction_scrape_url_first" />
                     </LinearLayout>
 
                     <ProgressBar
                         android:id="@+id/progressBar"
                         style="?android:attr/progressBarStyleHorizontal"
-                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:progressTint="@color/primary"
                         android:indeterminate="true"
                         android:visibility="gone" />
 
-                    <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp" android:textColor="@color/text_secondary" android:textSize="12.5sp" />
+                    <TextView
+                        android:id="@+id/tvStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12.5sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.card.MaterialCardView style="@style/Widget.App.Card" android:layout_width="match_parent" android:layout_height="wrap_content">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="@string/email_extraction_emails_found" android:textAppearance="@style/TextAppearance.App.SectionTitle" />
-                    <EditText android:importantForAutofill="no"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.App.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/email_extraction_emails_found"
+                        android:textAppearance="@style/TextAppearance.App.SectionTitle" />
+
+                    <EditText
+                        android:importantForAutofill="no"
                         android:id="@+id/etEmails"
                         android:layout_width="match_parent"
                         android:layout_height="340dp"
@@ -84,11 +138,11 @@
                         android:gravity="top|start"
                         android:fontFamily="monospace"
                         android:textSize="12.5sp"
-                        android:inputType="textMultiLine" 
+                        android:inputType="textMultiLine"
                         android:scrollbars="vertical"
                         android:overScrollMode="always"
                         android:scrollbarStyle="insideInset"
-                        android:fadeScrollbars="false"/>
+                        android:fadeScrollbars="false" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSaveCsv"

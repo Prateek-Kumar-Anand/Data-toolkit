@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <!-- Only the camera capture folder is shareable with the camera app - not the whole cache. -->
-    <cache-path name="camera" path="camera/" />
+    <cache-path
+        name="camera"
+        path="camera/" />
     <!-- Workflow export results, shared via the "Share" button on the results list. -->
-    <cache-path name="workflow" path="workflow_out/" />
+    <cache-path
+        name="workflow"
+        path="workflow_out/" />
+    <!-- PDF results, shared with the "Share" and "Open" buttons. -->
+    <cache-path
+        name="pdf_results"
+        path="pdf_results/" />
 </paths>

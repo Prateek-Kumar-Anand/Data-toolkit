@@ -4,19 +4,18 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.prateek.datatoolkit.databinding.ActivityMainBinding
-import com.prateek.datatoolkit.features.conversion.FileConversionActivity
-import com.prateek.datatoolkit.features.datacleaning.DataCleaningActivity
-import com.prateek.datatoolkit.features.email.EmailExtractionActivity
-import com.prateek.datatoolkit.features.excel.ExcelCsvActivity
-import com.prateek.datatoolkit.features.invoice.InvoiceOcrActivity
-import com.prateek.datatoolkit.features.ocr.OcrActivity
-import com.prateek.datatoolkit.features.pdf.PdfActivity
-import com.prateek.datatoolkit.features.scraping.WebScrapingActivity
-import com.prateek.datatoolkit.features.workflow.WorkflowActivity
-import com.prateek.datatoolkit.ui.BottomNav
+import com.prateek.datatoolkit.features.conversion.ui.FileConversionActivity
+import com.prateek.datatoolkit.features.datacleaning.ui.DataCleaningActivity
+import com.prateek.datatoolkit.features.email.ui.EmailExtractionActivity
+import com.prateek.datatoolkit.features.excel.ui.ExcelCsvActivity
+import com.prateek.datatoolkit.features.invoice.ui.InvoiceOcrActivity
+import com.prateek.datatoolkit.features.ocr.ui.OcrActivity
+import com.prateek.datatoolkit.features.pdf.ui.PdfActivity
+import com.prateek.datatoolkit.features.scraping.ui.WebScrapingActivity
+import com.prateek.datatoolkit.features.workflow.ui.WorkflowActivity
+import com.prateek.datatoolkit.navigation.BottomNav
 
 class MainActivity : AppCompatActivity() {
-
     private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {

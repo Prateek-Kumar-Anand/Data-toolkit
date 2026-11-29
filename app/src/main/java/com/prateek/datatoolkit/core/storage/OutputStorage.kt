@@ -6,8 +6,8 @@ import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
-import androidx.annotation.RequiresApi
 import android.provider.MediaStore
+import androidx.annotation.RequiresApi
 import com.prateek.datatoolkit.core.io.FileGuards
 import java.io.File
 import java.io.IOException
@@ -33,7 +33,6 @@ import java.io.OutputStream
  *    [StoragePermissionHelper] before this is ever reached.
  */
 object OutputStorage {
-
     /** One entry per module folder this app writes into. Folder names match what the user
      *  sees under Downloads/Output/ exactly - add new modules here, never inline a folder
      *  name string at a call site. */
@@ -59,21 +58,38 @@ object OutputStorage {
     /** MediaStore RELATIVE_PATH / legacy sub-path under Downloads for [module], e.g.
      *  "Download/Output/Excel/" - always relative to [Environment.DIRECTORY_DOWNLOADS], since
      *  MediaStore.Downloads rejects any RELATIVE_PATH that doesn't start there. */
-    private fun relativePath(module: Module): String =
-        "${Environment.DIRECTORY_DOWNLOADS}/$BASE_FOLDER/${module.folderName}/"
+    private fun relativePath(module: Module): String {
+        return "${Environment.DIRECTORY_DOWNLOADS}/$BASE_FOLDER/${module.folderName}/"
+    }
 
     /** Copies [source]'s bytes into Downloads/Output/<module>/ under a unique name derived
      *  from [desiredName]. [source] itself is left untouched - callers that used it as a
      *  scratch/temp file still own deleting it afterwards, same as before this existed. */
-    fun saveFile(context: Context, module: Module, source: File, desiredName: String, mimeType: String): SavedFile =
-        write(context, module, desiredName, mimeType) { out -> source.inputStream().use { it.copyTo(out) } }
+    fun saveFile(
+        context: Context,
+        module: Module,
+        source: File,
+        desiredName: String,
+        mimeType: String
+    ): SavedFile {
+        return write(context, module, desiredName, mimeType) { out ->
+            source.inputStream().use { it.copyTo(out) }
+        }
+    }
 
     /** Builds an export into a scratch file with [write], saves it like [saveFile], and always
      *  deletes the scratch file - including when [write] or the save throws (several screens used
      *  to leave it behind on failure). Blocking: call from a background dispatcher. */
-    fun saveViaTemp(context: Context, module: Module, desiredName: String, mimeType: String, write: (File) -> Unit): SavedFile {
+    fun saveViaTemp(
+        context: Context,
+        module: Module,
+        desiredName: String,
+        mimeType: String,
+        write: (File) -> Unit
+    ): SavedFile {
         val ext = desiredName.substringAfterLast('.', "")
         val temp = File.createTempFile("export_", FileGuards.safeSuffix(ext), context.cacheDir)
+
         try {
             write(temp)
             return saveFile(context, module, temp, desiredName, mimeType)
@@ -84,20 +100,40 @@ object OutputStorage {
 
     /** Same as [saveFile], for callers that already have the output in memory rather than on
      *  disk (e.g. a CSV/plain-text string). */
-    fun saveBytes(context: Context, module: Module, bytes: ByteArray, desiredName: String, mimeType: String): SavedFile =
-        write(context, module, desiredName, mimeType) { out -> out.write(bytes) }
+    fun saveBytes(
+        context: Context,
+        module: Module,
+        bytes: ByteArray,
+        desiredName: String,
+        mimeType: String
+    ): SavedFile {
+        return write(context, module, desiredName, mimeType) { out -> out.write(bytes) }
+    }
 
-    private fun write(context: Context, module: Module, desiredName: String, mimeType: String, writer: (OutputStream) -> Unit): SavedFile =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+    private fun write(
+        context: Context,
+        module: Module,
+        desiredName: String,
+        mimeType: String,
+        writer: (OutputStream) -> Unit
+    ): SavedFile {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             writeViaMediaStore(context, module, desiredName, mimeType, writer)
         } else {
             writeViaLegacyFile(context, module, desiredName, mimeType, writer)
         }
+    }
 
     // ---- API 29+ : MediaStore.Downloads -------------------------------------------------------
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun writeViaMediaStore(context: Context, module: Module, desiredName: String, mimeType: String, writer: (OutputStream) -> Unit): SavedFile {
+    private fun writeViaMediaStore(
+        context: Context,
+        module: Module,
+        desiredName: String,
+        mimeType: String,
+        writer: (OutputStream) -> Unit
+    ): SavedFile {
         val resolver = context.contentResolver
         val relPath = relativePath(module)
         val (base, ext) = splitName(sanitizeName(desiredName))
@@ -110,7 +146,10 @@ object OutputStorage {
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val itemUri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-            ?: throw IOException("Could not create $finalName under Downloads/$BASE_FOLDER/${module.folderName}")
+            ?: throw IOException(
+                "Could not create $finalName under Downloads/$BASE_FOLDER/${module.folderName}"
+            )
+
         try {
             resolver.openOutputStream(itemUri)?.use { out -> writer(out) }
                 ?: throw IOException("Could not open $finalName for writing")
@@ -121,6 +160,7 @@ object OutputStorage {
             resolver.delete(itemUri, null, null) // don't leave a half-written/pending row behind
             throw e
         }
+
         return SavedFile(itemUri, finalName, "Downloads/$BASE_FOLDER/${module.folderName}/$finalName")
     }
 
@@ -139,7 +179,10 @@ object OutputStorage {
             null
         )?.use { cursor ->
             val col = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
-            while (cursor.moveToNext()) names.add(cursor.getString(col))
+
+            while (cursor.moveToNext()) {
+                names.add(cursor.getString(col))
+            }
         }
         return names
     }
@@ -152,22 +195,39 @@ object OutputStorage {
     // storage way to reach the public Downloads folder; there's no MediaStore.Downloads
     // collection to fall back to on these API levels.
     @Suppress("DEPRECATION")
-    private fun writeViaLegacyFile(context: Context, module: Module, desiredName: String, mimeType: String, writer: (OutputStream) -> Unit): SavedFile {
-        val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "$BASE_FOLDER/${module.folderName}")
+    private fun writeViaLegacyFile(
+        context: Context,
+        module: Module,
+        desiredName: String,
+        mimeType: String,
+        writer: (OutputStream) -> Unit
+    ): SavedFile {
+        val dir = File(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+            "$BASE_FOLDER/${module.folderName}"
+        )
         if (!dir.exists() && !dir.mkdirs() && !dir.exists()) {
             throw IOException("Could not create folder ${dir.absolutePath}")
         }
+
         val (base, ext) = splitName(sanitizeName(desiredName))
         val finalName = uniqueName(base, ext, dir.list()?.toSet() ?: emptySet())
         val target = File(dir, finalName)
-        if (target.canonicalFile.parentFile != dir.canonicalFile) throw IOException("Invalid file name")
+        if (target.canonicalFile.parentFile != dir.canonicalFile) {
+            throw IOException("Invalid file name")
+        }
+
         target.outputStream().use { out -> writer(out) }
 
         // So the file shows up immediately in Files/Downloads apps instead of waiting for the
         // next full-device media scan.
         MediaScannerConnection.scanFile(context, arrayOf(target.absolutePath), arrayOf(mimeType), null)
 
-        return SavedFile(Uri.fromFile(target), finalName, "Downloads/$BASE_FOLDER/${module.folderName}/$finalName")
+        return SavedFile(
+            Uri.fromFile(target),
+            finalName,
+            "Downloads/$BASE_FOLDER/${module.folderName}/$finalName"
+        )
     }
 
     // ---- shared naming helpers -----------------------------------------------------------------
@@ -177,27 +237,47 @@ object OutputStorage {
     private fun sanitizeName(name: String): String {
         var n = name.substringAfterLast('/').substringAfterLast('\\')
         n = n.replace(Regex("[\\u0000-\\u001F\\u007F<>:\"|?*]"), "_").trim().trim('.')
-        if (n.isBlank()) n = "output"
+
+        if (n.isBlank()) {
+            n = "output"
+        }
+
         if (n.length > 120) {
             val dot = n.lastIndexOf('.')
-            val ext = if (dot > 0 && n.length - dot <= 10) n.substring(dot) else ""
+            val ext = if (dot > 0 && n.length - dot <= 10) {
+                n.substring(dot)
+            } else {
+                ""
+            }
             n = n.substring(0, 120 - ext.length) + ext
         }
+
         return n
     }
 
     private fun splitName(name: String): Pair<String, String> {
         val dot = name.lastIndexOf('.')
-        return if (dot > 0) name.substring(0, dot) to name.substring(dot) else name to ""
+        return if (dot > 0) {
+            name.substring(0, dot) to name.substring(dot)
+        } else {
+            name to ""
+        }
     }
 
     /** "$base$ext" if that's not already in [existing]; otherwise "base (1)ext", "base (2)ext",
      *  ... until one is free. Mirrors Android's own Downloads naming convention, so an export
      *  never silently replaces a file that's already there. */
     private fun uniqueName(base: String, ext: String, existing: Set<String>): String {
-        if ("$base$ext" !in existing) return "$base$ext"
+        if ("$base$ext" !in existing) {
+            return "$base$ext"
+        }
+
         var n = 1
-        while ("$base ($n)$ext" in existing) n++
+
+        while ("$base ($n)$ext" in existing) {
+            n++
+        }
+
         return "$base ($n)$ext"
     }
 }

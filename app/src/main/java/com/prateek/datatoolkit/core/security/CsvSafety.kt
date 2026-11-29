@@ -11,17 +11,28 @@ object CsvSafety {
     private val PHONE = Regex("^\\+?[\\d\\s().-]{5,}$")
 
     fun sanitizeCell(value: String): String {
-        if (value.length <= 1) return value
-        if (value[0] !in TRIGGERS) return value
+        if (value.length <= 1) {
+            return value
+        }
+
+        if (value[0] !in TRIGGERS) {
+            return value
+        }
+
         val t = value.trim()
-        if (NUMBER.matches(t) || PHONE.matches(t)) return value
+        if (NUMBER.matches(t) || PHONE.matches(t)) {
+            return value
+        }
+
         return "'$value"
     }
 
     /** True if [formula] (without the leading '=') uses a DDE/command-launching or remote-fetch pattern. */
     fun isDangerousFormula(formula: String): Boolean {
         val f = formula.trim()
-        if (f.contains('|') && f.contains('!')) return true // DDE: cmd|' /c calc'!A0
+        if (f.contains('|') && f.contains('!')) {
+            return true
+        } // DDE: cmd|' /c calc'!A0
         return Regex("(?i)\\b(WEBSERVICE|FILTERXML|RTD|CALL|REGISTER|EXEC)\\s*\\(").containsMatchIn(f)
     }
 }

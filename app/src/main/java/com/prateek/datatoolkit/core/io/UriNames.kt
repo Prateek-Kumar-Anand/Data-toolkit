@@ -11,15 +11,19 @@ import android.provider.OpenableColumns
  */
 fun Context.displayNameOf(uri: Uri, fallback: String = "file"): String {
     var name: String? = null
+
     try {
         contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
             if (c.moveToFirst()) {
                 val idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                if (idx >= 0) name = c.getString(idx)
+                if (idx >= 0) {
+                    name = c.getString(idx)
+                }
             }
         }
     } catch (_: Exception) {
         // Fall through to the path-based fallbacks below.
     }
+
     return (name ?: uri.lastPathSegment ?: fallback).substringAfterLast('/').ifBlank { fallback }
 }

@@ -14,7 +14,6 @@ import java.util.zip.ZipOutputStream
  * exporting plain recognized/scraped text as paragraphs (and, via writeTextWithTables, tab-separated rows as tables).
  */
 object DocxWriter {
-
     fun write(paragraphs: List<String>, output: File, tables: Boolean = false) {
         ZipOutputStream(output.outputStream()).use { zip ->
             writeEntry(zip, "[Content_Types].xml", CONTENT_TYPES)
@@ -24,31 +23,47 @@ object DocxWriter {
     }
 
     /** Convenience overload: splits raw text on newlines into paragraphs. */
-    fun writeText(text: String, output: File) =
+    fun writeText(text: String, output: File): Unit {
         write(text.replace("\r\n", "\n").replace('\r', '\n').split("\n"), output)
+    }
 
     /** Like [writeText], but runs of tab-separated lines become real Word tables. */
-    fun writeTextWithTables(text: String, output: File) =
+    fun writeTextWithTables(text: String, output: File): Unit {
         write(text.replace("\r\n", "\n").replace('\r', '\n').split("\n"), output, tables = true)
+    }
 
     /** Book text: `#`/`##`/`###` lines become bold headings, blank-line separated paragraphs. */
     fun writeBookText(text: String, output: File) {
         val body = StringBuilder()
+
         for (block in text.replace("\r\n", "\n").replace('\r', '\n').split("\n\n")) {
             val t = block.trim()
-            if (t.isEmpty()) continue
+            if (t.isEmpty()) {
+                continue
+            }
+
             val level = t.takeWhile { it == '#' }.length.coerceAtMost(3)
             val content = stripInvalidXmlChars(if (level > 0) t.drop(level).trim() else t.replace('\n', ' '))
             body.append(
-                if (level == 0) "<w:p><w:pPr><w:spacing w:after=\"160\"/></w:pPr><w:r><w:t xml:space=\"preserve\">${escapeXml(content)}</w:t></w:r></w:p>"
-                else {
-                    val size = when (level) { 1 -> 40; 2 -> 32; else -> 28 }
-                    val jc = if (level == 1) "<w:jc w:val=\"center\"/>" else ""
+                if (level == 0) {
+                    "<w:p><w:pPr><w:spacing w:after=\"160\"/></w:pPr><w:r><w:t xml:space=\"preserve\">${escapeXml(content)}</w:t></w:r></w:p>"
+                } else {
+                    val size = when (level) {
+                        1 -> 40
+                        2 -> 32
+                        else -> 28
+                    }
+                    val jc = if (level == 1) {
+                        "<w:jc w:val=\"center\"/>"
+                    } else {
+                        ""
+                    }
                     "<w:p><w:pPr><w:keepNext/><w:spacing w:before=\"280\" w:after=\"140\"/>$jc</w:pPr>" +
                         "<w:r><w:rPr><w:b/><w:sz w:val=\"$size\"/></w:rPr><w:t xml:space=\"preserve\">${escapeXml(content)}</w:t></w:r></w:p>"
                 }
             )
         }
+
         ZipOutputStream(output.outputStream()).use { zip ->
             writeEntry(zip, "[Content_Types].xml", CONTENT_TYPES)
             writeEntry(zip, "_rels/.rels", RELS)
@@ -86,16 +101,22 @@ object DocxWriter {
                     "<w:p><w:r><w:t xml:space=\"preserve\">${escapeXml(t)}</w:t></w:r></w:p></w:tc>"
             } + "</w:tr>"
         }
-        return "<w:tbl><w:tblPr><w:tblW w:w=\"0\" w:type=\"auto\"/><w:tblBorders>$border</w:tblBorders></w:tblPr>$grid$body</w:tbl><w:p/>"
+        return "<w:tbl><w:tblPr><w:tblW w:w=\"0\" w:type=\"auto\"/>" +
+            "<w:tblBorders>$border</w:tblBorders></w:tblPr>$grid$body</w:tbl><w:p/>"
     }
 
     private fun buildDocumentXml(paragraphs: List<String>, tables: Boolean = false): String {
         val body = StringBuilder()
         var i = 0
+
         while (i < paragraphs.size) {
             if (tables && paragraphs[i].contains('\t')) {
                 var j = i
-                while (j < paragraphs.size && paragraphs[j].contains('\t')) j++
+
+                while (j < paragraphs.size && paragraphs[j].contains('\t')) {
+                    j++
+                }
+
                 body.append(tableXml(paragraphs.subList(i, j)))
                 i = j
             } else {
@@ -103,6 +124,7 @@ object DocxWriter {
                 i++
             }
         }
+
         return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
             "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">" +
             "<w:body>$body<w:sectPr/></w:body></w:document>"
@@ -121,6 +143,7 @@ object DocxWriter {
     private fun stripInvalidXmlChars(text: String): String {
         val sb = StringBuilder(text.length)
         var i = 0
+
         while (i < text.length) {
             val c = text[i]
             if (c.isHighSurrogate() && i + 1 < text.length && text[i + 1].isLowSurrogate()) {
@@ -128,20 +151,25 @@ object DocxWriter {
                 i += 2
                 continue
             }
+
             if (c == '\t' || c == '\n' || c == '\r' || c.code in 0x20..0xD7FF || c.code in 0xE000..0xFFFD) {
                 sb.append(c)
             }
+
             i++
         }
+
         return sb.toString()
     }
 
-    private fun escapeXml(text: String): String = text
-        .replace("&", "&amp;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-        .replace("\"", "&quot;")
-        .replace("'", "&apos;")
+    private fun escapeXml(text: String): String {
+        return text
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace("\"", "&quot;")
+            .replace("'", "&apos;")
+    }
 
     private const val CONTENT_TYPES = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
         "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">" +
