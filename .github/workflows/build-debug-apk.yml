@@ -41,6 +41,52 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-
 
+      - name: Remove old duplicate source files
+        shell: bash
+        run: |
+          # Uploading a zip to GitHub only adds/overwrites files, it never deletes them, so the
+          # old pre-refactor copies can still be in the repo. They clash with the new
+          # ui/data/domain files, so they are removed here before every build.
+          cd app/src/main/java/com/prateek/datatoolkit
+          rm -rf \
+            core/cache \
+            features/batch/BatchProcessingActivity.kt \
+            features/batch/BatchWorker.kt \
+            features/conversion/AudioTranscoder.kt \
+            features/conversion/FileConversionActivity.kt \
+            features/conversion/FileConversionHelper.kt \
+            features/datacleaning/BooleanNormalizer.kt \
+            features/datacleaning/CurrencyNormalizer.kt \
+            features/datacleaning/DataCleaner.kt \
+            features/datacleaning/DataCleaningActivity.kt \
+            features/datacleaning/DateNormalizer.kt \
+            features/datacleaning/PhoneNormalizer.kt \
+            features/datacleaning/StringSimilarity.kt \
+            features/email/EmailExtractionActivity.kt \
+            features/email/EmailExtractor.kt \
+            features/excel/ExcelCsvActivity.kt \
+            features/excel/ExcelCsvHelper.kt \
+            features/excel/SpreadsheetGridView.kt \
+            features/excel/sheet \
+            features/invoice/InvoiceModels.kt \
+            features/invoice/InvoiceOcrActivity.kt \
+            features/invoice/InvoiceParser.kt \
+            features/invoice/ReceiptTableDetector.kt \
+            features/ocr/OcrActivity.kt \
+            features/ocr/OcrBook.kt \
+            features/ocr/OcrHelper.kt \
+            features/ocr/OcrLayout.kt \
+            features/pdf/PdfActivity.kt \
+            features/pdf/PdfHelper.kt \
+            features/scraping/ItemExtractor.kt \
+            features/scraping/Scraper.kt \
+            features/scraping/WebScrapingActivity.kt \
+            features/workflow/WorkflowActivity.kt \
+            features/workflow/WorkflowEngine.kt \
+            features/workflow/WorkflowModels.kt \
+            features/workflow/WorkflowStorage.kt \
+            ui
+
       - name: Build debug APK
         shell: bash
         run: |
